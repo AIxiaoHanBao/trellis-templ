@@ -1,13 +1,27 @@
 # Trellis + GitNexus + skill-based 三框架集成模板
 
-这是一个融合了三个框架的项目模板，实现项目管理、代码智能和知识自演进的协同工作。
+让 AI 编程助手具备：**项目管理能力** + **代码智能** + **自演进知识库**。
 
-## 三框架协同
+---
+
+## 原理
+
+### 三个框架各司其职
+
+| 框架 | 职责 | 核心能力 |
+|-----|------|---------|
+| **Trellis** | 项目管理 | 任务追踪、工作流规范、编码指南 |
+| **GitNexus** | 代码智能 | 影响分析、调用图、执行流程追踪 |
+| **skill-based** | 知识自更新 | 踩坑回填、AAR 扫描、经验沉淀 |
+
+### 协同工作流
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                      AGENTS.md (薄壳)                        │
 │                 Quick Routing Block (路由入口)               │
+│                  - 任务类型 → 路由到对应 Skill               │
+│                  - 上下文截断后仍可恢复路由                   │
 └─────────────────────────────────────────────────────────────┘
                               │
          ┌────────────────────┼────────────────────┐
@@ -16,171 +30,273 @@
 │ project-workflow│  │code-intelligence│  │ knowledge-mgmt  │
 │    (Trellis)    │  │   (GitNexus)    │  │  (skill-based)  │
 ├─────────────────┤  ├─────────────────┤  ├─────────────────┤
-│ 项目管理        │  │ 代码智能        │  │ 知识自更新      │
-│ - 任务追踪      │  │ - 影响分析      │  │ - 踩坑回填      │
-│ - 工作流规范    │  │ - 重构安全      │  │ - Task Closure  │
-│ - 编码指南      │  │ - 调试追踪      │  │ - AAR 扫描      │
+│                 │  │                 │  │                 │
+│  任务开始 ──────┼──┼─→ 代码修改前 ───┼──┼─→ 任务完成后    │
+│                 │  │                 │  │                 │
+│  · 创建任务     │  │  · 影响分析     │  │  · AAR 扫描     │
+│  · 追踪进度     │  │  · 重构安全     │  │  · 踩坑回填     │
+│  · 编码规范     │  │  · 调试追踪     │  │  · 规则更新     │
+│                 │  │                 │  │                 │
 └─────────────────┘  └─────────────────┘  └─────────────────┘
+         │                    │                    │
+         └────────────────────┴────────────────────┘
+                              │
+                    ┌─────────▼─────────┐
+                    │  Task Closure     │
+                    │  Protocol (AAR)   │
+                    │  经验回填 & 自更新 │
+                    └───────────────────┘
 ```
 
-## 包含内容
+### 核心规则 (Iron Laws)
 
-### 核心技能 (skills/)
+**代码修改前** (GitNexus):
+1. `gitnexus_impact` → 检查影响范围
+2. 报告 blast radius → 让用户知情
+3. HIGH/CRITICAL 风险 → 必须警告
 
-| Skill | 框架 | 用途 |
-|-------|-----|------|
-| `project-workflow` | Trellis | 项目管理、任务追踪、编码规范 |
-| `code-intelligence` | GitNexus | 影响分析、重构、调试追踪 |
-| `knowledge-mgmt` | skill-based | 知识沉淀、踩坑回填、自更新 |
+**任务完成后** (skill-based):
+1. Task Closure Protocol → AAR 扫描
+2. 检查是否有值得记录的经验 → 泛化后写入 gotchas.md
+3. 确保新知识在任务路径上 → 激活而非仅存储
 
-### 支持平台
+**项目管理** (Trellis):
+1. 遵循 `.trellis/workflow.md` → 标准化流程
+2. 任务记录在 `.trellis/tasks/` → 可追溯
 
-- Claude Code (`.claude/`)
-- Cursor (`.cursor/`)
-- OpenCode (`.opencode/`)
-- 通用 Agents (`.agents/`)
+---
 
-### GitNexus Skills (marketplace/)
+## 安装
 
-- `gitnexus-integration` — 核心集成规则
-- `gitnexus-impact-analysis` — 影响分析
-- `gitnexus-exploring` — 架构探索
-- `gitnexus-debugging` — 调试追踪
-- `gitnexus-refactoring` — 重构指南
-- `gitnexus-cli` — CLI 命令参考
-- `gitnexus-guide` — 工具参考
+### 前置依赖
 
-## 使用方法
+| 依赖 | 安装命令 | 用途 |
+|-----|---------|------|
+| Node.js | `brew install node` | GitNexus 运行环境 |
+| GitNexus | `npm install -g gitnexus` | 代码智能 |
+| Trellis | `npm install -g @aspect-build/trellis` | 项目管理 (可选) |
 
-### 方式一：使用 trellis init
+### 方式一：新项目初始化
 
 ```bash
-# 创建新项目
+# 1. 创建项目目录
 mkdir my-project && cd my-project
 git init
 
-# 使用此模板初始化
-trellis init --registry gh:AIxiaoHanBao/trellis-templ
+# 2. 克隆模板到临时目录
+git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
 
-# 分析代码库
-gitnexus analyze
+# 3. 复制必要文件
+cp -r /tmp/trellis-templ/skills ./
+cp -r /tmp/trellis-templ/.claude ./
+cp -r /tmp/trellis-templ/.cursor ./
+cp -r /tmp/trellis-templ/.opencode ./
+cp -r /tmp/trellis-templ/.agents ./
+cp /tmp/trellis-templ/AGENTS.md ./
 
-# 查看知识图谱
-gitnexus wiki
-```
-
-### 方式二：克隆模板
-
-```bash
-# 克隆模板到新项目目录
-git clone https://github.com/AIxiaoHanBao/trellis-templ.git my-new-project
-cd my-new-project
-
-# 删除模板的 git 历史
-rm -rf .git
-
-# 初始化新项目
-git init
-trellis init --claude --cursor --opencode --yes
-gitnexus analyze
-```
-
-### 方式三：复制到现有项目
-
-```bash
-# 复制 skills 目录
-cp -r ~/templates/trellis-templ/skills ./
-
-# 复制 AGENTS.md
-cp ~/templates/trellis-templ/AGENTS.md ./
-
-# 初始化 Trellis
+# 4. 初始化 Trellis (可选)
 trellis init --yes
+
+# 5. 分析代码库 (生成知识图谱)
+gitnexus analyze
+
+# 清理临时目录
+rm -rf /tmp/trellis-templ
+```
+
+### 方式二：现有项目集成
+
+```bash
+# 1. 在项目根目录执行
+cd your-project
+
+# 2. 下载并运行初始化脚本
+curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/main/scripts/init-triple-framework.sh | bash
+
+# 或手动复制
+git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
+cp -r /tmp/trellis-templ/skills ./
+cp /tmp/trellis-templ/AGENTS.md ./
 gitnexus analyze
 ```
 
-## Iron Laws (核心规则)
+---
 
-### 代码修改前 (GitNexus)
+## 启动步骤
 
-1. **MUST** 运行 `gitnexus_impact` 检查影响范围
-2. **MUST** 报告 blast radius 给用户
-3. **MUST** 警告 HIGH/CRITICAL 风险
+### 1. 分析代码库
 
-### 任务完成后 (skill-based)
+```bash
+# 在项目根目录运行
+gitnexus analyze
 
-1. **MUST** 执行 Task Closure Protocol
-2. **MUST** 检查是否有值得记录的经验
-3. **MUST** 确保新知识在激活路径上
+# 等待分析完成，会生成:
+# - symbols: 函数、类、变量
+# - relationships: 调用关系
+# - processes: 执行流程
+```
 
-### 项目管理 (Trellis)
+### 2. 启动 MCP 服务器 (可选)
 
-1. **MUST** 遵循 `.trellis/workflow.md`
-2. **MUST** 在 `.trellis/tasks/` 记录任务
+```bash
+# 启动 GitNexus MCP 服务器
+gitnexus mcp
+
+# 或使用 npx
+npx gitnexus mcp
+```
+
+### 3. 在 AI 编程工具中使用
+
+**Claude Code**:
+```bash
+# 打开项目
+cd my-project
+claude
+
+# Skills 自动加载，开始对话
+> 请帮我修改 getUserInfo 函数...
+```
+
+**Cursor**:
+```
+# 直接打开项目目录
+# .cursor/skills/ 下的 skills 自动可用
+```
+
+**OpenCode**:
+```bash
+opencode
+# .opencode/skills/ 下的 skills 自动加载
+```
+
+---
+
+## 使用方法
+
+### 日常使用流程
+
+```
+1. 用户提出任务
+   ↓
+2. Agent 读取 AGENTS.md → 匹配路由
+   ↓
+3. 路由到对应 Skill → 读取 SKILL.md
+   ↓
+4. 执行 Skill Workflow
+   ↓
+5. Task Closure Protocol → AAR 扫描
+   ↓
+6. 经验沉淀 → gotchas.md (如有)
+```
+
+### 触发词示例
+
+| 任务类型 | 触发词 | 路由 Skill |
+|---------|-------|-----------|
+| 项目管理 | "初始化"、"创建任务"、"trellis" | `project-workflow` |
+| 代码修改 | "修改代码"、"重构"、"影响分析" | `code-intelligence` |
+| 知识管理 | "记录经验"、"更新规则"、"踩坑" | `knowledge-mgmt` |
+
+### 代码修改示例
+
+```
+用户: 请修改 getUserInfo 函数，增加返回字段
+
+Agent 内部流程:
+1. [AGENTS.md] 匹配路由 → code-intelligence
+2. [code-intelligence/SKILL.md] 加载规则
+3. [workflow/impact-analysis.md] 执行影响分析
+   - 运行 gitnexus_impact({target: "getUserInfo"})
+   - 报告 blast radius: "3 处调用，影响 2 个执行流程"
+   - 风险等级: MEDIUM
+4. 执行修改
+5. [knowledge-mgmt/workflow/task-closure.md] AAR 扫描
+   - 是否有值得记录的经验？
+   - 如有 → 写入 gotchas.md
+```
+
+---
 
 ## 目录结构
 
 ```
 项目根目录/
-├── .trellis/              # Trellis 项目管理
+├── .trellis/              # Trellis 项目管理 (trellis init 生成)
 │   ├── workflow.md        # 开发阶段、任务创建规则
 │   ├── spec/              # 编码规范
 │   ├── tasks/             # 任务记录
 │   └── workspace/         # 开发者日志
 │
-├── skills/                # skill-based 架构
-│   ├── project-workflow/  # Trellis 工作流
+├── skills/                # skill-based 架构 (核心知识库)
+│   ├── project-workflow/  # Trellis 工作流 Skill
+│   │   ├── SKILL.md       # 入口 (≤100行)
+│   │   ├── rules/         # 约束规则
+│   │   ├── workflows/     # 工作流程
+│   │   └── references/    # 背景知识
+│   │       └── gotchas.md # 陷阱日志
+│   │
+│   ├── code-intelligence/ # GitNexus 代码智能 Skill
 │   │   ├── SKILL.md
-│   │   ├── rules/
 │   │   ├── workflows/
+│   │   │   └── impact-analysis.md
 │   │   └── references/
-│   ├── code-intelligence/ # GitNexus 代码智能
-│   │   ├── SKILL.md
-│   │   ├── workflows/impact-analysis.md
-│   │   └── references/gotchas.md
-│   └── knowledge-mgmt/    # 知识管理
+│   │       └── gotchas.md
+│   │
+│   └── knowledge-mgmt/    # 知识管理 Skill
 │       ├── SKILL.md
 │       ├── workflows/
-│       │   ├── task-closure.md
-│       │   ├── record-gotcha.md
-│       │   └── update-rules.md
+│       │   ├── task-closure.md    # Task Closure Protocol
+│       │   ├── record-gotcha.md   # 踩坑记录流程
+│       │   └── update-rules.md    # 规则更新流程
 │       └── references/
 │           └── gotchas.md
 │
-├── .claude/skills/        # Claude 技能壳
+├── .claude/skills/        # Claude Code 技能壳
 ├── .cursor/skills/        # Cursor 技能壳
 ├── .opencode/skills/      # OpenCode 技能壳
 ├── .agents/skills/        # 通用技能壳
 │
 ├── marketplace/           # 模板市场
-│   ├── skills/            # 可复用技能
-│   └── specs/             # 规范模板
+│   └── skills/           # GitNexus skills
 │
-├── AGENTS.md              # 薄壳路由入口
-├── index.json             # 模板索引
-└── README.md
+└── AGENTS.md              # 薄壳路由入口 (必须)
 ```
+
+---
 
 ## 自更新机制
 
-skill-based 架构的核心特性：**踩坑回填**
+### 核心原则
 
-```
-发现陷阱 → 记录到 gotchas.md → 链接到 workflow checklist → 下次自动激活
-```
+**Activation over Storage** — 记录的知识必须在任务路径上激活，否则只是"存储"而非"捕获"。
 
 ### Task Closure Protocol
 
-每次任务完成后:
+每次非平凡任务完成后执行:
 
-1. **约束检查** — 原始约束是否满足？
-2. **AAR 扫描** — 有什么值得记录的经验？
-3. **泛化检查** — 是否可复用于其他项目？
-4. **激活检查** — 新知识是否在任务路径上？
+```
+Phase 1: 约束检查
+  - 原始需求是否满足？
+  - 所有约束条件是否达成？
 
-### Progressive Rigor
+Phase 2: AAR (After-Action Review)
+  - 有什么意外发现？
+  - 有什么可复用的模式？
+  - 有什么值得记录的 pitfall？
 
-根据压力增长，不要过早优化:
+Phase 3: 泛化检查
+  - 脱离当前项目上下文
+  - 写成模式描述
+
+Phase 4: 激活检查
+  - 新知识是否在 SKILL.md 路由？
+  - 是否在 workflow checklist？
+```
+
+### Progressive Rigor (分层演进)
+
+不要过早优化，根据压力增长:
 
 | 层级 | 结构 | 触发条件 |
 |-----|------|---------|
@@ -188,15 +304,57 @@ skill-based 架构的核心特性：**踩坑回填**
 | Folder-light | `+ rules/` | 3-5 主题或 1 个工作流 |
 | Full | `+ workflows/` + `references/` | ≥ 3 路由任务，有踩坑日志 |
 
-## 更新模板
+---
+
+## 常见问题
+
+### Q: 为什么需要三个框架？
+
+各有专长，互补：
+- Trellis → 项目级流程管理
+- GitNexus → 代码级智能分析
+- skill-based → 知识级自演进
+
+### Q: 可以只用其中一部分吗？
+
+可以：
+- 只用 GitNexus → `cp -r marketplace/skills/gitnexus* .claude/skills/`
+- 只用 skill-based → `cp -r skills ./`
+
+### Q: gotchas.md 为什么是空的？
+
+按设计如此。Gotchas 通过 AAR 在实际踩坑后填写，不预填模板内容。
+
+### Q: 如何验证安装成功？
 
 ```bash
-cd ~/templates/trellis-templ
-git pull
+# 检查文件
+ls skills/*/SKILL.md
+ls AGENTS.md
+
+# 检查 GitNexus
+gitnexus analyze
+
+# 在 AI 工具中
+# 问: "现在的 skill 路由有哪些？"
+# 应该能看到三个 skill 的路由表
 ```
 
 ---
 
-**作者**: Hermes Agent  
+## 更新模板
+
+```bash
+# 更新本地模板
+cd /path/to/trellis-templ
+git pull
+
+# 更新项目中的 skills
+cp -r /path/to/trellis-templ/skills ./your-project/
+```
+
+---
+
 **版本**: 2.0.0  
-**许可证**: MIT
+**许可证**: MIT  
+**仓库**: https://github.com/AIxiaoHanBao/trellis-templ
