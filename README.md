@@ -1,10 +1,46 @@
-# Trellis + GitNexus 项目模板
+# Trellis + GitNexus + skill-based 三框架集成模板
 
-这是一个集成了 GitNexus 代码智能框架的 Trellis 项目模板。
+这是一个融合了三个框架的项目模板，实现项目管理、代码智能和知识自演进的协同工作。
+
+## 三框架协同
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      AGENTS.md (薄壳)                        │
+│                 Quick Routing Block (路由入口)               │
+└─────────────────────────────────────────────────────────────┘
+                              │
+         ┌────────────────────┼────────────────────┐
+         ▼                    ▼                    ▼
+┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
+│ project-workflow│  │code-intelligence│  │ knowledge-mgmt  │
+│    (Trellis)    │  │   (GitNexus)    │  │  (skill-based)  │
+├─────────────────┤  ├─────────────────┤  ├─────────────────┤
+│ 项目管理        │  │ 代码智能        │  │ 知识自更新      │
+│ - 任务追踪      │  │ - 影响分析      │  │ - 踩坑回填      │
+│ - 工作流规范    │  │ - 重构安全      │  │ - Task Closure  │
+│ - 编码指南      │  │ - 调试追踪      │  │ - AAR 扫描      │
+└─────────────────┘  └─────────────────┘  └─────────────────┘
+```
 
 ## 包含内容
 
-### Trellis Skills
+### 核心技能 (skills/)
+
+| Skill | 框架 | 用途 |
+|-------|-----|------|
+| `project-workflow` | Trellis | 项目管理、任务追踪、编码规范 |
+| `code-intelligence` | GitNexus | 影响分析、重构、调试追踪 |
+| `knowledge-mgmt` | skill-based | 知识沉淀、踩坑回填、自更新 |
+
+### 支持平台
+
+- Claude Code (`.claude/`)
+- Cursor (`.cursor/`)
+- OpenCode (`.opencode/`)
+- 通用 Agents (`.agents/`)
+
+### GitNexus Skills (marketplace/)
 
 - `gitnexus-integration` — 核心集成规则
 - `gitnexus-impact-analysis` — 影响分析
@@ -14,20 +50,30 @@
 - `gitnexus-cli` — CLI 命令参考
 - `gitnexus-guide` — 工具参考
 
-### 支持平台
-
-- Claude Code (`.claude/`)
-- Cursor (`.cursor/`)
-- OpenCode (`.opencode/`)
-- 通用 Agents (`.agents/`)
-
 ## 使用方法
 
-### 方式一：克隆模板
+### 方式一：使用 trellis init
+
+```bash
+# 创建新项目
+mkdir my-project && cd my-project
+git init
+
+# 使用此模板初始化
+trellis init --registry gh:AIxiaoHanBao/trellis-templ
+
+# 分析代码库
+gitnexus analyze
+
+# 查看知识图谱
+gitnexus wiki
+```
+
+### 方式二：克隆模板
 
 ```bash
 # 克隆模板到新项目目录
-git clone <template-repo-url> my-new-project
+git clone https://github.com/AIxiaoHanBao/trellis-templ.git my-new-project
 cd my-new-project
 
 # 删除模板的 git 历史
@@ -39,91 +85,118 @@ trellis init --claude --cursor --opencode --yes
 gitnexus analyze
 ```
 
-### 方式二：复制 skills 到现有项目
+### 方式三：复制到现有项目
 
 ```bash
-# 复制 GitNexus skills 到你的项目
-cp -r ~/templates/trellis-gitnexus-template/.claude/skills/gitnexus* .claude/skills/
-cp -r ~/templates/trellis-gitnexus-template/.cursor/skills/gitnexus* .cursor/skills/
-cp -r ~/templates/trellis-gitnexus-template/.opencode/skills/gitnexus* .opencode/skills/
+# 复制 skills 目录
+cp -r ~/templates/trellis-templ/skills ./
 
 # 复制 AGENTS.md
-cp ~/templates/trellis-gitnexus-template/AGENTS.md .
+cp ~/templates/trellis-templ/AGENTS.md ./
+
+# 初始化 Trellis
+trellis init --yes
+gitnexus analyze
 ```
 
-### 方式三：使用脚本自动初始化
+## Iron Laws (核心规则)
 
-```bash
-# 创建 init 脚本
-cat > /usr/local/bin/trellis-init-gitnexus << 'EOF'
-#!/bin/bash
-# Trellis + GitNexus 初始化脚本
+### 代码修改前 (GitNexus)
 
-TEMPLATE_DIR=~/templates/trellis-gitnexus-template
+1. **MUST** 运行 `gitnexus_impact` 检查影响范围
+2. **MUST** 报告 blast radius 给用户
+3. **MUST** 警告 HIGH/CRITICAL 风险
 
-# 运行 trellis init
-trellis init --claude --cursor --opencode --yes
+### 任务完成后 (skill-based)
 
-# 复制 GitNexus skills
-cp -r $TEMPLATE_DIR/.claude/skills/gitnexus* .claude/skills/ 2>/dev/null
-cp -r $TEMPLATE_DIR/.cursor/skills/gitnexus* .cursor/skills/ 2>/dev/null
-cp -r $TEMPLATE_DIR/.opencode/skills/gitnexus* .opencode/skills/ 2>/dev/null
-cp -r $TEMPLATE_DIR/.agents/skills/gitnexus* .agents/skills/ 2>/dev/null
+1. **MUST** 执行 Task Closure Protocol
+2. **MUST** 检查是否有值得记录的经验
+3. **MUST** 确保新知识在激活路径上
 
-# 复制 AGENTS.md
-cp $TEMPLATE_DIR/AGENTS.md . 2>/dev/null
+### 项目管理 (Trellis)
 
-echo "✓ Trellis + GitNexus 初始化完成"
-echo "运行 'gitnexus analyze' 生成知识图谱"
-EOF
+1. **MUST** 遵循 `.trellis/workflow.md`
+2. **MUST** 在 `.trellis/tasks/` 记录任务
 
-chmod +x /usr/local/bin/trellis-init-gitnexus
+## 目录结构
 
-# 使用
-cd my-project
-trellis-init-gitnexus
+```
+项目根目录/
+├── .trellis/              # Trellis 项目管理
+│   ├── workflow.md        # 开发阶段、任务创建规则
+│   ├── spec/              # 编码规范
+│   ├── tasks/             # 任务记录
+│   └── workspace/         # 开发者日志
+│
+├── skills/                # skill-based 架构
+│   ├── project-workflow/  # Trellis 工作流
+│   │   ├── SKILL.md
+│   │   ├── rules/
+│   │   ├── workflows/
+│   │   └── references/
+│   ├── code-intelligence/ # GitNexus 代码智能
+│   │   ├── SKILL.md
+│   │   ├── workflows/impact-analysis.md
+│   │   └── references/gotchas.md
+│   └── knowledge-mgmt/    # 知识管理
+│       ├── SKILL.md
+│       ├── workflows/
+│       │   ├── task-closure.md
+│       │   ├── record-gotcha.md
+│       │   └── update-rules.md
+│       └── references/
+│           └── gotchas.md
+│
+├── .claude/skills/        # Claude 技能壳
+├── .cursor/skills/        # Cursor 技能壳
+├── .opencode/skills/      # OpenCode 技能壳
+├── .agents/skills/        # 通用技能壳
+│
+├── marketplace/           # 模板市场
+│   ├── skills/            # 可复用技能
+│   └── specs/             # 规范模板
+│
+├── AGENTS.md              # 薄壳路由入口
+├── index.json             # 模板索引
+└── README.md
 ```
 
-## 初始化后步骤
+## 自更新机制
 
-1. **分析代码库**
-   ```bash
-   gitnexus analyze
-   ```
+skill-based 架构的核心特性：**踩坑回填**
 
-2. **查看知识图谱**
-   ```bash
-   gitnexus wiki
-   ```
+```
+发现陷阱 → 记录到 gotchas.md → 链接到 workflow checklist → 下次自动激活
+```
 
-3. **在 AI 编程平台中使用**
-   - 打开 Claude Code / Cursor / OpenCode
-   - 使用 `/trellis:start` 开始会话
-   - GitNexus skills 会自动加载
+### Task Closure Protocol
 
-## 核心规则
+每次任务完成后:
 
-### 代码修改前必做
+1. **约束检查** — 原始约束是否满足？
+2. **AAR 扫描** — 有什么值得记录的经验？
+3. **泛化检查** — 是否可复用于其他项目？
+4. **激活检查** — 新知识是否在任务路径上？
 
-1. **MUST 运行 `gitnexus_impact`** 检查影响范围
-2. **MUST 报告 blast radius** 给用户
-3. **MUST 警告** HIGH/CRITICAL 风险
+### Progressive Rigor
 
-### 禁止事项
+根据压力增长，不要过早优化:
 
-- 禁止未经影响分析直接修改代码
-- 禁止忽略 HIGH/CRITICAL 风险警告
-- 禁止用 find-and-replace 重命名符号
+| 层级 | 结构 | 触发条件 |
+|-----|------|---------|
+| Single-file | 仅 `SKILL.md` | < 3 主题 |
+| Folder-light | `+ rules/` | 3-5 主题或 1 个工作流 |
+| Full | `+ workflows/` + `references/` | ≥ 3 路由任务，有踩坑日志 |
 
 ## 更新模板
 
 ```bash
-cd ~/templates/trellis-gitnexus-template
+cd ~/templates/trellis-templ
 git pull
 ```
 
 ---
 
 **作者**: Hermes Agent  
-**版本**: 1.0.0  
+**版本**: 2.0.0  
 **许可证**: MIT
