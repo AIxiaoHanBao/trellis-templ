@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "gitnexus-integration",
+      "type": "skill",
+      "name": "GitNexus Integration",
+      "description": "GitNexus 与 Trellis 集成的核心规则 - 代码修改前必做影响分析",
+      "path": "marketplace/skills/gitnexus-integration",
+      "tags": ["gitnexus", "trellis", "integration"]
+    },
+    {
+      "id": "gitnexus-impact-analysis",
+      "type": "skill",
+      "name": "GitNexus Impact Analysis",
+      "description": "影响分析 - 检查代码修改会破坏什么",
+      "path": "marketplace/skills/gitnexus-impact-analysis",
+      "tags": ["gitnexus", "impact", "analysis"]
+    },
+    {
+      "id": "gitnexus-debugging",
+      "type": "skill",
+      "name": "GitNexus Debugging",
+      "description": "调试追踪 - 定位错误根源",
+      "path": "marketplace/skills/gitnexus-debugging",
+      "tags": ["gitnexus", "debugging"]
+    },
+    {
+      "id": "gitnexus-exploring",
+      "type": "skill",
+      "name": "GitNexus Exploring",
+      "description": "架构探索 - 理解代码执行流程",
+      "path": "marketplace/skills/gitnexus-exploring",
+      "tags": ["gitnexus", "exploring", "architecture"]
+    },
+    {
+      "id": "gitnexus-refactoring",
+      "type": "skill",
+      "name": "GitNexus Refactoring",
+      "description": "重构指南 - 安全重命名、拆分、合并",
+      "path": "marketplace/skills/gitnexus-refactoring",
+      "tags": ["gitnexus", "refactoring"]
+    },
+    {
+      "id": "gitnexus-cli",
+      "type": "skill",
+      "name": "GitNexus CLI",
+      "description": "CLI 命令参考 - analyze, wiki, mcp",
+      "path": "marketplace/skills/gitnexus-cli",
+      "tags": ["gitnexus", "cli"]
+    },
+    {
+      "id": "gitnexus-guide",
+      "type": "skill",
+      "name": "GitNexus Guide",
+      "description": "工具参考 - MCP 工具和资源 URI",
+      "path": "marketplace/skills/gitnexus-guide",
+      "tags": ["gitnexus", "guide", "tools"]
+    },
+    {
+      "id": "gitnexus-base",
+      "type": "spec",
+      "name": "GitNexus Base Spec",
+      "description": "GitNexus 项目基础规范 - AGENTS.md 入口文档",
+      "path": "marketplace/specs/gitnexus-base",
+      "tags": ["gitnexus", "spec", "template"]
+    }
+  ]
+}
