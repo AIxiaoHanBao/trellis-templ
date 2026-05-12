@@ -1,12 +1,13 @@
 # Trellis + GitNexus + skill-based 三框架集成模板
-
+首先感谢大佬的开源项目带来的启发和灵感，其中 自演进知识库来自大佬的项目集合在一起：
+[如何写一个好的skill 让你的效率加倍](https://linux.do/t/topic/1923706)
 让 AI 编程助手具备：**项目管理能力** + **代码智能** + **自演进知识库**。
 
 ---
 
 ## 原理
 
-### 三个框架各司其职
+### 三个架构
 
 | 框架 | 职责 | 核心能力 |
 |-----|------|---------|
@@ -14,55 +15,21 @@
 | **GitNexus** | 代码智能 | 影响分析、调用图、执行流程追踪 |
 | **skill-based** | 知识自更新 | 踩坑回填、AAR 扫描、经验沉淀 |
 
-### 协同工作流
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      AGENTS.md (薄壳)                        │
-│                 Quick Routing Block (路由入口)               │
-│                  - 任务类型 → 路由到对应 Skill               │
-│                  - 上下文截断后仍可恢复路由                   │
-└─────────────────────────────────────────────────────────────┘
-                              │
-         ┌────────────────────┼────────────────────┐
-         ▼                    ▼                    ▼
-┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│ project-workflow│  │code-intelligence│  │ knowledge-mgmt  │
-│    (Trellis)    │  │   (GitNexus)    │  │  (skill-based)  │
-├─────────────────┤  ├─────────────────┤  ├─────────────────┤
-│                 │  │                 │  │                 │
-│  任务开始 ──────┼──┼─→ 代码修改前 ───┼──┼─→ 任务完成后    │
-│                 │  │                 │  │                 │
-│  · 创建任务     │  │  · 影响分析     │  │  · AAR 扫描     │
-│  · 追踪进度     │  │  · 重构安全     │  │  · 踩坑回填     │
-│  · 编码规范     │  │  · 调试追踪     │  │  · 规则更新     │
-│                 │  │                 │  │                 │
-└─────────────────┘  └─────────────────┘  └─────────────────┘
-         │                    │                    │
-         └────────────────────┴────────────────────┘
-                              │
-                    ┌─────────▼─────────┐
-                    │  Task Closure     │
-                    │  Protocol (AAR)   │
-                    │  经验回填 & 自更新 │
-                    └───────────────────┘
-```
-
 ### 核心规则 (Iron Laws)
 
-**代码修改前** (GitNexus):
-1. `gitnexus_impact` → 检查影响范围
-2. 报告 blast radius → 让用户知情
-3. HIGH/CRITICAL 风险 → 必须警告
+**代码修改前一定要执行的** (GitNexus知识图谱搜索):
+1. `gitnexus_impact` → 检查修改前后影响范围
+2. 报告 blast radius → 告知风险情况给操作员
+3. HIGH/CRITICAL 风险 → 必须警告并且提醒注意事项
 
-**任务完成后** (skill-based):
+**任务完成后的操作** (skill-based记录经验):
 1. Task Closure Protocol → AAR 扫描
 2. 检查是否有值得记录的经验 → 泛化后写入 gotchas.md
 3. 确保新知识在任务路径上 → 激活而非仅存储
 
 **项目管理** (Trellis):
 1. 遵循 `.trellis/workflow.md` → 标准化流程
-2. 任务记录在 `.trellis/tasks/` → 可追溯
+2. 任务记录在 `.trellis/tasks/` → 可追溯历史操作记录能够查找对应的操作历史
 
 ---
 
@@ -74,7 +41,76 @@
 |-----|---------|------|
 | Node.js | `brew install node` | GitNexus 运行环境 |
 | GitNexus | `npm install -g gitnexus` | 代码智能 |
-| Trellis | `npm install -g @aspect-build/trellis` | 项目管理 (可选) |
+| Trellis | `npm install -g @mindfoldhq/trellis` | 项目管理 |
+
+> 重要：Trellis 包名是 `@mindfoldhq/trellis`，不是 `@aspect-build/trellis`
+
+---
+
+## 快速开始（推荐流程）
+
+### 步骤 1: 确保依赖安装成功
+
+```bash
+# 检查 Trellis 安装
+trellis --version
+
+# 检查 GitNexus 安装
+gitnexus --version
+```
+
+### 步骤 2: 在项目中初始化
+
+```bash
+# 进入你的项目目录
+cd your-project
+
+# 运行 trellis init
+trellis init
+```
+
+### 步骤 3: 选择智能体文件
+
+在交互式界面中，选择你需要的智能体支持：
+- `.claude/` — Claude Code
+- `.cursor/` — Cursor
+- `.opencode/` — OpenCode
+- `.agents/` — 通用 Agents
+
+### 步骤 4: 选择模板
+
+当提示选择模板时：
+1. 选择 **custom** 选项
+2. 输入模板仓库链接：`https://github.com/AIxiaoHanBao/trellis-templ`
+
+### 步骤 5: 生成知识图谱
+
+```bash
+# 分析代码库，生成知识图谱
+gitnexus analyze
+```
+
+### 步骤 6: 启动智能体
+
+```bash
+# 例如使用 OpenCode
+opencode
+
+# 或 Claude Code
+claude
+```
+
+---
+
+## 效果预览
+
+初始化完成后，GitNexus 会自动分析代码并生成知识图谱：
+
+![知识图谱和注意事项|690x439](upload://3nFttRiYETOqPSm2fPxVjaLS8A4.jpeg)
+
+---
+
+## 其他方式
 
 ### 方式一：新项目初始化
 
@@ -120,11 +156,26 @@ cp /tmp/trellis-templ/AGENTS.md ./
 gitnexus analyze
 ```
 
+### 方式三：命令行指定模板
+
+```bash
+# 直接指定模板仓库
+trellis init --registry gh:AIxiaoHanBao/trellis-templ
+
+# 初始化知识图谱
+gitnexus analyze
+gitnexus wiki
+```
+
+
+
 ---
 
 ## 启动步骤
 
 ### 1. 分析代码库
+拉取到模版之后放到自己的项目中后进行trellis初始化之后
+![image|690x390](upload://d6xlVQyplp9kN2P1xPLpXDRTCAI.jpeg)
 
 ```bash
 # 在项目根目录运行
@@ -148,31 +199,19 @@ npx gitnexus mcp
 
 ### 3. 在 AI 编程工具中使用
 
-**Claude Code**:
-```bash
-# 打开项目
-cd my-project
-claude
-
-# Skills 自动加载，开始对话
-> 请帮我修改 getUserInfo 函数...
-```
-
-**Cursor**:
-```
-# 直接打开项目目录
-# .cursor/skills/ 下的 skills 自动可用
-```
 
 **OpenCode**:
 ```bash
 opencode
 # .opencode/skills/ 下的 skills 自动加载
 ```
+![image|690x154](upload://9HajrxzrFarkZnxt82tYIzeuvJ7.jpeg)
+![image|690x218](upload://pmJVHfu7BDxSb1anBeCfbPPkxRN.jpeg)
+![PixPin\_2026-05-11\_18-32-51|690x397](upload://i2Yw3sU3JW5YjcfQNml1a3Wi1s3.jpeg)
 
 ---
 
-## 使用方法
+## 使用方法（ai润色部分）
 
 ### 日常使用流程
 
@@ -198,7 +237,7 @@ opencode
 | 代码修改 | "修改代码"、"重构"、"影响分析" | `code-intelligence` |
 | 知识管理 | "记录经验"、"更新规则"、"踩坑" | `knowledge-mgmt` |
 
-### 代码修改示例
+### 代码修改示例（ai润色部分）
 
 ```
 用户: 请修改 getUserInfo 函数，增加返回字段
@@ -218,7 +257,7 @@ Agent 内部流程:
 
 ---
 
-## 目录结构
+## 目录结构（ai润色部分）
 
 ```
 项目根目录/
@@ -271,7 +310,7 @@ Agent 内部流程:
 
 **Activation over Storage** — 记录的知识必须在任务路径上激活，否则只是"存储"而非"捕获"。
 
-### Task Closure Protocol
+### Task Closure Protocol（ai润色部分）
 
 每次非平凡任务完成后执行:
 
