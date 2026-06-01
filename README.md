@@ -43,11 +43,39 @@
 
 | 依赖 | 安装命令 | 用途 |
 |-----|---------|------|
-| Node.js | `brew install node` | 运行环境 |
+| Node.js | `brew install node` | CodeGraph 运行环境（可选） |
 | Trellis | `npm install -g @mindfoldhq/trellis` | 项目管理 |
-| CodeGraph MCP | 内置（无需安装） | 代码智能（MCP 协议集成） |
+| CodeGraph | 见下方安装说明 | 代码智能（MCP） |
 
 > 重要：Trellis 包名是 `@mindfoldhq/trellis`，不是 `@aspect-build/trellis`
+> 
+> **CodeGraph 安装（二选一）**：
+> ```bash
+> # 方式一：一键安装（推荐，无需 Node.js）
+> curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh
+> 
+> # 方式二：使用 npm（需要 Node.js）
+> npm i -g @colbymchenry/codegraph
+> 
+> # 验证安装
+> codegraph --version
+> ```
+
+### CodeGraph 初始化项目
+
+```bash
+# 进入你的项目目录
+cd your-project
+
+# 初始化 .codegraph/ 索引目录并构建初始图谱
+codegraph init -i
+
+# 或分步执行：
+# codegraph init    # 只创建 .codegraph/ 目录
+# codegraph index   # 构建索引
+```
+
+<sub>CodeGraph 会捆绑自己的运行时 — 无需编译，无需原生构建，在任何地方都能工作。交互式安装器会自动配置你的智能体（Claude Code、Cursor、OpenCode、Hermes Agent 等）。</sub>
 
 ---
 
@@ -58,19 +86,33 @@
 ```bash
 # 检查 Trellis 安装
 trellis --version
+
+# 检查 CodeGraph 安装
+codegraph --version
 ```
 
-### 步骤 2: 在项目中初始化
+### 步骤 2: 初始化 CodeGraph 索引
 
 ```bash
 # 进入你的项目目录
 cd your-project
 
+# 初始化并构建索引（一键完成）
+codegraph init -i
+
+# 验证索引状态（在 AI 对话中使用 MCP 工具）：
+# mcp_codegraph_codegraph_status
+# mcp_codegraph_codegraph_files
+```
+
+### 步骤 3: 在项目中初始化 Trellis
+
+```bash
 # 运行 trellis init
 trellis init
 ```
 
-### 步骤 3: 选择智能体文件
+### 步骤 4: 选择智能体文件
 
 在交互式界面中，选择你需要的智能体支持：
 - `.claude/` — Claude Code
@@ -78,7 +120,7 @@ trellis init
 - `.opencode/` — OpenCode
 - `.agents/` — 通用 Agents
 
-### 步骤 4: 选择模板
+### 步骤 5: 选择模板
 
 当提示选择模板时：
 1. 选择 **custom** 选项
@@ -111,10 +153,16 @@ claude
 
 初始化完成后，CodeGraph 会自动分析代码并提供知识图谱能力：
 
-- `codegraph_context` → 一键任务分析
+- `codegraph_context` → 一键任务分析（首选）
 - `codegraph_files` → 项目结构树
 - `codegraph_impact` → 影响分析
 - `codegraph_trace` → 调用链路追踪
+- `codegraph_explore` → 批量查看相关源码
+
+**CodeGraph 优势**：
+- ✅ 比传统文件扫描节省约 25% 成本
+- ✅ 减少约 62% 的工具调用次数
+- ✅ 100% 本地运行，无需联网
 
 ---
 
@@ -127,10 +175,13 @@ claude
 mkdir my-project && cd my-project
 git init
 
-# 2. 克隆模板到临时目录
+# 2. 初始化 CodeGraph 索引
+codegraph init -i
+
+# 3. 克隆模板到临时目录
 git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
 
-# 3. 复制必要文件
+# 4. 复制必要文件
 cp -r /tmp/trellis-templ/skills ./
 cp -r /tmp/trellis-templ/.claude ./
 cp -r /tmp/trellis-templ/.cursor ./
@@ -138,11 +189,8 @@ cp -r /tmp/trellis-templ/.opencode ./
 cp -r /tmp/trellis-templ/.agents ./
 cp /tmp/trellis-templ/AGENTS.md ./
 
-# 4. 初始化 Trellis (可选)
+# 5. 初始化 Trellis (可选)
 trellis init --yes
-
-# 5. 验证 CodeGraph（通过 MCP 工具）
-# 在 AI 对话中运行: mcp_codegraph_codegraph_status
 
 # 清理临时目录
 rm -rf /tmp/trellis-templ
@@ -154,7 +202,10 @@ rm -rf /tmp/trellis-templ
 # 1. 在项目根目录执行
 cd your-project
 
-# 2. 下载并运行初始化脚本
+# 2. 初始化 CodeGraph（如果还没做）
+codegraph init -i
+
+# 3. 下载并运行初始化脚本
 curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/main/scripts/init-triple-framework.sh | bash
 
 # 或手动复制
@@ -162,8 +213,6 @@ git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
 cp -r /tmp/trellis-templ/skills ./
 cp /tmp/trellis-templ/AGENTS.md ./
 ```
-
-### 方式三：命令行指定模板（支持分支）
 
 ```bash
 # 直接指定模板仓库（默认 main/master 分支）
@@ -182,18 +231,20 @@ trellis init --registry "gh:AIxiaoHanBao/trellis-templ#dev-codegraph"
 
 ## 启动步骤
 
-### 1. 初始化 CodeGraph 索引
-
-拉取到模版之后放到自己的项目中后进行 trellis 初始化之后
+### 1. 初始化项目（首次必做）
 
 ```bash
-# CodeGraph 无需单独运行 analyze 命令
-# 索引在项目根目录自动生成 .codegraph/ 目录
-# 通过 MCP 工具直接使用：
-# - mcp_codegraph_codegraph_files → 获取项目结构
-# - mcp_codegraph_codegraph_context → 分析任务上下文
-# - mcp_codegraph_codegraph_search → 搜索符号
+# 进入你的项目目录
+cd your-project
+
+# 初始化 CodeGraph 索引（一键完成）
+codegraph init -i
+
+# 验证索引状态
+codegraph status
 ```
+
+> 索引会生成 `.codegraph/` 目录，包含代码知识图谱数据
 
 ### 2. 在 AI 编程工具中使用
 
@@ -202,6 +253,18 @@ trellis init --registry "gh:AIxiaoHanBao/trellis-templ#dev-codegraph"
 opencode
 # .opencode/skills/ 下的 skills 自动加载
 # CodeGraph MCP 工具自动可用
+```
+
+**Claude Code**:
+```bash
+claude
+# .claude/ 下的配置自动加载
+```
+
+**Cursor**:
+```bash
+cursor .
+# .cursor/ 下的配置自动加载
 ```
 
 ---

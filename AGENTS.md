@@ -66,10 +66,37 @@ If no route matches, use the `other` route: read `skills/knowledge-mgmt/SKILL.md
 <!-- CODEGRAPH:START -->
 # CodeGraph — Code Intelligence (MCP 原生)
 
-本项目使用 **CodeGraph MCP 工具** 进行代码智能分析。CodeGraph 通过 MCP 协议原生集成，**无需额外安装**。
+本项目使用 **CodeGraph MCP 工具** 进行代码智能分析。CodeGraph 需要单独安装。
+
+## 安装 CodeGraph（二选一）
+
+```bash
+# 方式一：一键安装（推荐，无需 Node.js）
+curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh
+
+# 方式二：使用 npm（需要 Node.js）
+npm i -g @colbymchenry/codegraph
+
+# 验证安装
+codegraph --version
+```
+
+## 初始化项目索引
+
+```bash
+# 进入项目目录
+cd your-project
+
+# 初始化 .codegraph/ 索引目录并构建初始图谱（一键完成）
+codegraph init -i
+
+# 或分步执行：
+# codegraph init    # 只创建 .codegraph/ 目录
+# codegraph index   # 构建索引
+```
 
 > 如需查看索引状态，在对话中使用: `mcp_codegraph_codegraph_status`
-> 首次使用需在项目根目录初始化 `codegraph` 索引。
+> CodeGraph 会捆绑自己的运行时 — 无需编译，无需原生构建，在任何地方都能工作。
 
 ## Always Do
 
