@@ -91,61 +91,47 @@ trellis --version
 codegraph --version
 ```
 
-### 步骤 2: 初始化 CodeGraph 索引
+### 步骤 2: 在项目中初始化 Trellis（拉取模板）
+
+通过 trellis registry 格式可以直接指定拉取哪个分支：
 
 ```bash
-# 进入你的项目目录
-cd your-project
+# 方式 A：拉取 dev-codegraph 分支（包含 CodeGraph 集成的最新版本） ⭐ 推荐
+trellis init --registry "gh:AIxiaoHanBao/trellis-templ#dev-codegraph"
 
-# 初始化并构建索引（一键完成）
+# 方式 B：拉取默认 master 分支
+trellis init --registry "gh:AIxiaoHanBao/trellis-templ"
+```
+
+> `gh:user/repo#branch` 格式的 registry 可以直接从指定分支拉取模板文件。
+> 如果 trellis 交互式询问模板，选择 **custom** 并输入仓库 URL：
+> `https://github.com/AIxiaoHanBao/trellis-templ`（默认分支）
+> 或 `https://github.com/AIxiaoHanBao/trellis-templ/tree/dev-codegraph`（dev-codegraph 分支）
+
+### 步骤 3: 初始化 CodeGraph 索引
+
+```bash
+# 初始化 .codegraph/ 目录并构建知识图谱
 codegraph init -i
 
-# 验证索引状态（在 AI 对话中使用 MCP 工具）：
-# mcp_codegraph_codegraph_status
-# mcp_codegraph_codegraph_files
+# 验证索引状态
+codegraph status
 ```
 
-### 步骤 3: 在项目中初始化 Trellis
+### 步骤 4: 启动智能体
 
 ```bash
-# 运行 trellis init
-trellis init
-```
-
-### 步骤 4: 选择智能体文件
-
-在交互式界面中，选择你需要的智能体支持：
-- `.claude/` — Claude Code
-- `.cursor/` — Cursor
-- `.opencode/` — OpenCode
-- `.agents/` — 通用 Agents
-
-### 步骤 5: 选择模板
-
-当提示选择模板时：
-1. 选择 **custom** 选项
-2. 输入模板仓库链接：`https://github.com/AIxiaoHanBao/trellis-templ`
-
-### 步骤 5: 初始化 CodeGraph 索引
-
-```bash
-# 在项目根目录运行（首次使用需要生成 .codegraph/ 索引）
-# CodeGraph 通过 MCP 工具直接使用，无需单独启动服务
-
-# 验证 CodeGraph 可用（在 AI 对话中使用）：
-# mcp_codegraph_codegraph_status
-# mcp_codegraph_codegraph_files
-```
-
-### 步骤 6: 启动智能体
-
-```bash
-# 例如使用 OpenCode
+# OpenCode
 opencode
 
 # 或 Claude Code
 claude
+
+# 或 Cursor
+cursor .
 ```
+
+> CodeGraph MCP 工具在 AI 对话中自动可用，无需额外配置。
 
 ---
 
@@ -168,7 +154,7 @@ claude
 
 ## 其他方式
 
-### 方式一：新项目初始化
+### 方式一：新项目初始化（手动拉取模板）
 
 ```bash
 # 1. 创建项目目录
@@ -178,8 +164,11 @@ git init
 # 2. 初始化 CodeGraph 索引
 codegraph init -i
 
-# 3. 克隆模板到临时目录
-git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
+# 3. 克隆指定分支（dev-codegraph 包含 CodeGraph 集成）
+git clone -b dev-codegraph https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
+
+# 如果只想用 master 分支：
+# git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
 
 # 4. 复制必要文件
 cp -r /tmp/trellis-templ/skills ./
@@ -205,22 +194,25 @@ cd your-project
 # 2. 初始化 CodeGraph（如果还没做）
 codegraph init -i
 
-# 3. 下载并运行初始化脚本
-curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/main/scripts/init-triple-framework.sh | bash
+# 3. 下载并运行初始化脚本（自动拉取 dev-codegraph 分支）
+curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/dev-codegraph/scripts/init-triple-framework.sh | bash
 
-# 或手动复制
-git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
+# 或手动指定分支克隆：
+git clone -b dev-codegraph https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
 cp -r /tmp/trellis-templ/skills ./
 cp /tmp/trellis-templ/AGENTS.md ./
+rm -rf /tmp/trellis-templ
 ```
 
-```bash
-# 直接指定模板仓库（默认 main/master 分支）
-trellis init --registry gh:AIxiaoHanBao/trellis-templ
+### 方式三：命令行直接指定分支（推荐）
 
-# 指定分支（例如 dev-codegraph 分支，需要 trellis 支持 #branch 格式）
+```bash
+# 直接指定模板仓库和分支（最简洁）
 trellis init --registry "gh:AIxiaoHanBao/trellis-templ#dev-codegraph"
 
+# 拉取默认 master 分支
+trellis init --registry "gh:AIxiaoHanBao/trellis-templ"
+```
 # 初始化 CodeGraph（在 AI 对话中使用 MCP 工具）
 # mcp_codegraph_codegraph_files
 ```
