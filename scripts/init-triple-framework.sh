@@ -1,10 +1,9 @@
 #!/bin/bash
-# Trellis + GitNexus + skill-based 三框架初始化脚本
-
+# Trellis + CodeGraph + skill-based 三框架初始化脚本
 set -e
 
 echo "╔════════════════════════════════════════════════════════════╗"
-echo "║  Trellis + GitNexus + skill-based 三框架初始化              ║"
+echo "║  Trellis + CodeGraph + skill-based 三框架初始化              ║"
 echo "╚════════════════════════════════════════════════════════════╝"
 
 # 检查是否在项目目录
@@ -45,34 +44,10 @@ cp -r "$TEMPLATE_DIR/skills/code-intelligence" ./skills/ 2>/dev/null || true
 cp -r "$TEMPLATE_DIR/skills/knowledge-mgmt" ./skills/ 2>/dev/null || true
 echo "✓ skills 目录创建完成"
 
-# 3. 复制 GitNexus skills
+# 3. 复制 AGENTS.md（CodeGraph 版本）
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "Step 3: 复制 GitNexus skills"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-mkdir -p .claude/skills .cursor/skills .opencode/skills .agents/skills
-
-# 复制 gitnexus skills
-for skill in gitnexus-integration gitnexus-impact-analysis gitnexus-debugging gitnexus-exploring gitnexus-refactoring gitnexus-cli gitnexus-guide; do
-    cp -r "$TEMPLATE_DIR/.claude/skills/$skill" .claude/skills/ 2>/dev/null || true
-    cp -r "$TEMPLATE_DIR/.cursor/skills/$skill" .cursor/skills/ 2>/dev/null || true
-    cp -r "$TEMPLATE_DIR/.opencode/skills/$skill" .opencode/skills/ 2>/dev/null || true
-    cp -r "$TEMPLATE_DIR/.agents/skills/$skill" .agents/skills/ 2>/dev/null || true
-done
-
-# 复制路由入口 skill
-cp -r "$TEMPLATE_DIR/.claude/skills/trellis-gitnexus-skill" .claude/skills/ 2>/dev/null || true
-cp -r "$TEMPLATE_DIR/.cursor/skills/trellis-gitnexus-skill" .cursor/skills/ 2>/dev/null || true
-cp -r "$TEMPLATE_DIR/.opencode/skills/trellis-gitnexus-skill" .opencode/skills/ 2>/dev/null || true
-cp -r "$TEMPLATE_DIR/.agents/skills/trellis-gitnexus-skill" .agents/skills/ 2>/dev/null || true
-
-echo "✓ GitNexus skills 复制完成"
-
-# 4. 复制 AGENTS.md
-echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "Step 4: 复制 AGENTS.md 薄壳入口"
+echo "Step 3: 复制 AGENTS.md 薄壳入口（CodeGraph 版）"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 if [ -f "AGENTS.md" ]; then
@@ -82,17 +57,17 @@ fi
 cp "$TEMPLATE_DIR/AGENTS.md" . 2>/dev/null || true
 echo "✓ AGENTS.md 复制完成"
 
-# 5. GitNexus 分析
+# 4. 提示 CodeGraph 初始化
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "Step 5: GitNexus 代码分析"
+echo "Step 4: CodeGraph 初始化（通过 MCP 工具）"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-if command -v gitnexus &> /dev/null; then
-    gitnexus analyze 2>/dev/null || echo "gitnexus analyze 需要 npm install -g gitnexus"
-else
-    echo "gitnexus 未安装，请运行: npm install -g gitnexus"
-fi
+echo "CodeGraph 无需单独安装，通过 MCP 协议原生集成。"
+echo "请在 AI 对话中使用以下工具验证："
+echo "  - codegraph_status    # 查看索引状态"
+echo "  - codegraph_files     # 获取项目文件结构"
+echo "  - codegraph_context   # 任务上下文分析（首选）"
 
 # 完成
 echo ""
@@ -101,6 +76,6 @@ echo "║  ✓ 初始化完成！                                            ║
 echo "╠════════════════════════════════════════════════════════════╣"
 echo "║  下一步:                                                    ║"
 echo "║  1. 在 AI 编程工具中打开项目                                ║"
-echo "║  2. 使用 /trellis:start 开始会话                            ║"
+echo "║  2. 使用 codegraph_context 分析任务                          ║"
 echo "║  3. 三框架 skills 自动加载                                  ║"
 echo "╚════════════════════════════════════════════════════════════╝"

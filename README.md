@@ -1,7 +1,10 @@
-# Trellis + GitNexus + skill-based 三框架集成模板
+# Trellis + CodeGraph + skill-based 三框架集成模板
+
 首先感谢大佬的开源项目带来的启发和灵感，其中 自演进知识库来自大佬的项目集合在一起：
+
 [如何写一个好的skill 让你的效率加倍](https://linux.do/t/topic/1923706)
-让 AI 编程助手具备：**项目管理能力** + **代码智能** + **自演进知识库**。
+
+让 AI 编程助手具备：**项目管理能力** + **代码智能（CodeGraph MCP）** + **自演进知识库**。
 
 ---
 
@@ -12,15 +15,16 @@
 | 框架 | 职责 | 核心能力 |
 |-----|------|---------|
 | **Trellis** | 项目管理 | 任务追踪、工作流规范、编码指南 |
-| **GitNexus** | 代码智能 | 影响分析、调用图、执行流程追踪 |
+| **CodeGraph** | 代码智能（MCP 原生） | 调用图、影响分析、trace 追踪、符号搜索 |
 | **skill-based** | 知识自更新 | 踩坑回填、AAR 扫描、经验沉淀 |
 
 ### 核心规则 (Iron Laws)
 
-**代码修改前一定要执行的** (GitNexus知识图谱搜索):
-1. `gitnexus_impact` → 检查修改前后影响范围
-2. 报告 blast radius → 告知风险情况给操作员
-3. HIGH/CRITICAL 风险 → 必须警告并且提醒注意事项
+**代码修改前一定要执行的** (CodeGraph MCP 知识图谱分析):
+1. `codegraph_context` → 一键获取任务上下文（替代 gitnexus impact）
+2. `codegraph_impact` → 检查修改前后影响范围
+3. 报告 blast radius → 告知风险情况给操作员
+4. HIGH/CRITICAL 风险 → 必须警告并且提醒注意事项
 
 **任务完成后的操作** (skill-based记录经验):
 1. Task Closure Protocol → AAR 扫描
@@ -39,9 +43,9 @@
 
 | 依赖 | 安装命令 | 用途 |
 |-----|---------|------|
-| Node.js | `brew install node` | GitNexus 运行环境 |
-| GitNexus | `npm install -g gitnexus` | 代码智能 |
+| Node.js | `brew install node` | 运行环境 |
 | Trellis | `npm install -g @mindfoldhq/trellis` | 项目管理 |
+| CodeGraph MCP | 内置（无需安装） | 代码智能（MCP 协议集成） |
 
 > 重要：Trellis 包名是 `@mindfoldhq/trellis`，不是 `@aspect-build/trellis`
 
@@ -54,9 +58,6 @@
 ```bash
 # 检查 Trellis 安装
 trellis --version
-
-# 检查 GitNexus 安装
-gitnexus --version
 ```
 
 ### 步骤 2: 在项目中初始化
@@ -83,11 +84,15 @@ trellis init
 1. 选择 **custom** 选项
 2. 输入模板仓库链接：`https://github.com/AIxiaoHanBao/trellis-templ`
 
-### 步骤 5: 生成知识图谱
+### 步骤 5: 初始化 CodeGraph 索引
 
 ```bash
-# 分析代码库，生成知识图谱
-gitnexus analyze
+# 在项目根目录运行（首次使用需要生成 .codegraph/ 索引）
+# CodeGraph 通过 MCP 工具直接使用，无需单独启动服务
+
+# 验证 CodeGraph 可用（在 AI 对话中使用）：
+# mcp_codegraph_codegraph_status
+# mcp_codegraph_codegraph_files
 ```
 
 ### 步骤 6: 启动智能体
@@ -104,9 +109,12 @@ claude
 
 ## 效果预览
 
-初始化完成后，GitNexus 会自动分析代码并生成知识图谱：
+初始化完成后，CodeGraph 会自动分析代码并提供知识图谱能力：
 
-![知识图谱和注意事项|690x439](upload://3nFttRiYETOqPSm2fPxVjaLS8A4.jpeg)
+- `codegraph_context` → 一键任务分析
+- `codegraph_files` → 项目结构树
+- `codegraph_impact` → 影响分析
+- `codegraph_trace` → 调用链路追踪
 
 ---
 
@@ -133,8 +141,8 @@ cp /tmp/trellis-templ/AGENTS.md ./
 # 4. 初始化 Trellis (可选)
 trellis init --yes
 
-# 5. 分析代码库 (生成知识图谱)
-gitnexus analyze
+# 5. 验证 CodeGraph（通过 MCP 工具）
+# 在 AI 对话中运行: mcp_codegraph_codegraph_status
 
 # 清理临时目录
 rm -rf /tmp/trellis-templ
@@ -153,7 +161,6 @@ curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/main/scr
 git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
 cp -r /tmp/trellis-templ/skills ./
 cp /tmp/trellis-templ/AGENTS.md ./
-gitnexus analyze
 ```
 
 ### 方式三：命令行指定模板
@@ -162,56 +169,39 @@ gitnexus analyze
 # 直接指定模板仓库
 trellis init --registry gh:AIxiaoHanBao/trellis-templ
 
-# 初始化知识图谱
-gitnexus analyze
-gitnexus wiki
+# 初始化 CodeGraph（在 AI 对话中使用 MCP 工具）
+# mcp_codegraph_codegraph_files
 ```
-
-
 
 ---
 
 ## 启动步骤
 
-### 1. 分析代码库
-拉取到模版之后放到自己的项目中后进行trellis初始化之后
-![image|690x390](upload://d6xlVQyplp9kN2P1xPLpXDRTCAI.jpeg)
+### 1. 初始化 CodeGraph 索引
+
+拉取到模版之后放到自己的项目中后进行 trellis 初始化之后
 
 ```bash
-# 在项目根目录运行
-gitnexus analyze
-
-# 等待分析完成，会生成:
-# - symbols: 函数、类、变量
-# - relationships: 调用关系
-# - processes: 执行流程
+# CodeGraph 无需单独运行 analyze 命令
+# 索引在项目根目录自动生成 .codegraph/ 目录
+# 通过 MCP 工具直接使用：
+# - mcp_codegraph_codegraph_files → 获取项目结构
+# - mcp_codegraph_codegraph_context → 分析任务上下文
+# - mcp_codegraph_codegraph_search → 搜索符号
 ```
 
-### 2. 启动 MCP 服务器 (可选)
-
-```bash
-# 启动 GitNexus MCP 服务器
-gitnexus mcp
-
-# 或使用 npx
-npx gitnexus mcp
-```
-
-### 3. 在 AI 编程工具中使用
-
+### 2. 在 AI 编程工具中使用
 
 **OpenCode**:
 ```bash
 opencode
 # .opencode/skills/ 下的 skills 自动加载
+# CodeGraph MCP 工具自动可用
 ```
-![image|690x154](upload://9HajrxzrFarkZnxt82tYIzeuvJ7.jpeg)
-![image|690x218](upload://pmJVHfu7BDxSb1anBeCfbPPkxRN.jpeg)
-![PixPin\_2026-05-11\_18-32-51|690x397](upload://i2Yw3sU3JW5YjcfQNml1a3Wi1s3.jpeg)
 
 ---
 
-## 使用方法（ai润色部分）
+## 使用方法
 
 ### 日常使用流程
 
@@ -224,9 +214,13 @@ opencode
    ↓
 4. 执行 Skill Workflow
    ↓
-5. Task Closure Protocol → AAR 扫描
+5. 使用 CodeGraph 分析（如需要）
+   - codegraph_context → 任务上下文
+   - codegraph_impact → 影响分析
    ↓
-6. 经验沉淀 → gotchas.md (如有)
+6. Task Closure Protocol → AAR 扫描
+   ↓
+7. 经验沉淀 → gotchas.md (如有)
 ```
 
 ### 触发词示例
@@ -234,10 +228,10 @@ opencode
 | 任务类型 | 触发词 | 路由 Skill |
 |---------|-------|-----------|
 | 项目管理 | "初始化"、"创建任务"、"trellis" | `project-workflow` |
-| 代码修改 | "修改代码"、"重构"、"影响分析" | `code-intelligence` |
+| 代码修改 | "修改代码"、"重构"、"影响分析"、"codegraph" | `code-intelligence` |
 | 知识管理 | "记录经验"、"更新规则"、"踩坑" | `knowledge-mgmt` |
 
-### 代码修改示例（ai润色部分）
+### 代码修改示例
 
 ```
 用户: 请修改 getUserInfo 函数，增加返回字段
@@ -246,7 +240,8 @@ Agent 内部流程:
 1. [AGENTS.md] 匹配路由 → code-intelligence
 2. [code-intelligence/SKILL.md] 加载规则
 3. [workflow/impact-analysis.md] 执行影响分析
-   - 运行 gitnexus_impact({target: "getUserInfo"})
+   - 运行 codegraph_context(task="修改 getUserInfo 增加返回字段")
+   - 或使用 codegraph_impact(symbol="getUserInfo", depth=2)
    - 报告 blast radius: "3 处调用，影响 2 个执行流程"
    - 风险等级: MEDIUM
 4. 执行修改
@@ -257,7 +252,7 @@ Agent 内部流程:
 
 ---
 
-## 目录结构（ai润色部分）
+## 目录结构
 
 ```
 项目根目录/
@@ -275,7 +270,7 @@ Agent 内部流程:
 │   │   └── references/    # 背景知识
 │   │       └── gotchas.md # 陷阱日志
 │   │
-│   ├── code-intelligence/ # GitNexus 代码智能 Skill
+│   ├── code-intelligence/ # CodeGraph 代码智能 Skill
 │   │   ├── SKILL.md
 │   │   ├── workflows/
 │   │   │   └── impact-analysis.md
@@ -296,11 +291,32 @@ Agent 内部流程:
 ├── .opencode/skills/      # OpenCode 技能壳
 ├── .agents/skills/        # 通用技能壳
 │
-├── marketplace/           # 模板市场
-│   └── skills/           # GitNexus skills
-│
 └── AGENTS.md              # 薄壳路由入口 (必须)
 ```
+
+---
+
+## CodeGraph MCP 工具速查表
+
+| 工具 | 用途 | 示例 |
+|------|------|------|
+| `codegraph_files` | 项目文件结构 | 获取目录树 + 文件元数据 |
+| `codegraph_search` | 按名称搜索符号 | 找所有 Controller/Service |
+| `codegraph_context` | **首选** 任务上下文 | 一键分析登录流程 |
+| `codegraph_node` | 符号详情 + 调用关系 | 查看函数定义和调用者 |
+| `codegraph_explore` | 批量查看相关源码 | 一次获取多个相关文件 |
+| `codegraph_impact` | 影响分析 | 评估修改 UserModel 的影响 |
+| `codegraph_trace` | 调用链路追踪 | 追踪 API 到数据库的完整链路 |
+| `codegraph_callees` | 查找被调用函数 | 查看函数内部调用了什么 |
+| `codegraph_callers` | 查找调用者 | 谁调用了这个函数 |
+| `codegraph_status` | 查看索引状态 | 检查 .codegraph/ 索引是否正常 |
+
+**核心优势 vs GitNexus：**
+- ✅ 无需安装 — MCP 原生集成
+- ✅ 真正的调用图分析（不只是静态关系）
+- ✅ 影响分析 + trace 追踪
+- ✅ 多项目支持（可指定 projectPath）
+- ✅ 一次 `codegraph_context` 抵 5 次工具调用
 
 ---
 
@@ -310,7 +326,7 @@ Agent 内部流程:
 
 **Activation over Storage** — 记录的知识必须在任务路径上激活，否则只是"存储"而非"捕获"。
 
-### Task Closure Protocol（ai润色部分）
+### Task Closure Protocol
 
 每次非平凡任务完成后执行:
 
@@ -351,13 +367,13 @@ Phase 4: 激活检查
 
 各有专长，互补：
 - Trellis → 项目级流程管理
-- GitNexus → 代码级智能分析
+- CodeGraph → 代码级智能分析（MCP 原生，无需安装）
 - skill-based → 知识级自演进
 
 ### Q: 可以只用其中一部分吗？
 
 可以：
-- 只用 GitNexus → `cp -r marketplace/skills/gitnexus* .claude/skills/`
+- 只用 CodeGraph → 直接在对话中使用 MCP 工具（如 `codegraph_context`）
 - 只用 skill-based → `cp -r skills ./`
 
 ### Q: gotchas.md 为什么是空的？
@@ -371,10 +387,10 @@ Phase 4: 激活检查
 ls skills/*/SKILL.md
 ls AGENTS.md
 
-# 检查 GitNexus
-gitnexus analyze
+# 在 AI 工具中验证 CodeGraph
+# 问: "运行 codegraph_status 检查索引"
+# 应该能看到项目文件结构
 
-# 在 AI 工具中
 # 问: "现在的 skill 路由有哪些？"
 # 应该能看到三个 skill 的路由表
 ```
@@ -394,6 +410,6 @@ cp -r /path/to/trellis-templ/skills ./your-project/
 
 ---
 
-**版本**: 2.0.0  
-**许可证**: MIT  
+**版本**: 2.0.0 (CodeGraph 集成版)
+**许可证**: MIT
 **仓库**: https://github.com/AIxiaoHanBao/trellis-templ

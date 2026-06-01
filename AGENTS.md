@@ -41,7 +41,7 @@ Managed by Trellis. Edits outside this block are preserved; edits inside may be 
 | 任务类型 | 触发词 | 路由到 Skill |
 |---------|-------|-------------|
 | 项目管理 | "初始化"、"创建任务"、"trellis"、"工作流" | `skills/project-workflow/SKILL.md` |
-| 代码修改 | "修改代码"、"重构"、"影响分析"、"改了会怎样" | `skills/code-intelligence/SKILL.md` |
+| 代码修改 | "修改代码"、"重构"、"影响分析"、"codegraph" | `skills/code-intelligence/SKILL.md` |
 | 知识管理 | "记录经验"、"更新规则"、"踩坑回填"、"AAR" | `skills/knowledge-mgmt/SKILL.md` |
 
 If no route matches, use the `other` route: read `skills/knowledge-mgmt/SKILL.md` for general guidance.
@@ -63,43 +63,39 @@ If no route matches, use the `other` route: read `skills/knowledge-mgmt/SKILL.md
 
 <!-- SKILL-BASED:END -->
 
-<!-- GITNEXUS:START -->
-# GitNexus — Code Intelligence
+<!-- CODEGRAPH:START -->
+# CodeGraph — Code Intelligence (MCP 原生)
 
-This project is indexed by GitNexus. Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+本项目使用 **CodeGraph MCP 工具** 进行代码智能分析。CodeGraph 通过 MCP 协议原生集成，**无需额外安装**。
 
-> If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
+> 如需查看索引状态，在对话中使用: `mcp_codegraph_codegraph_status`
+> 首次使用需在项目根目录初始化 `codegraph` 索引。
 
 ## Always Do
 
-- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
-- **MUST run `gitnexus_detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows.
-- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
+- **MUST 在修改符号前运行影响分析。** 修改函数/类/方法前，使用 `codegraph_impact` 或 `codegraph_context` 检查影响范围，并向用户报告 blast radius（直接影响者、受影响流程、风险等级）。
+- **MUST 在修改前用 `codegraph_context` 获取任务上下文。** 输入任务描述，一次获取所有相关符号、调用者和被调用者。
+- **MUST 警告用户** 如果影响分析返回 HIGH 或 CRITICAL 风险。
 
 ## Never Do
 
-- NEVER edit a function, class, or method without first running `gitnexus_impact` on it.
-- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
-- NEVER rename symbols with find-and-replace — use `gitnexus_rename` which understands the call graph.
-- NEVER commit changes without running `gitnexus_detect_changes()` to check affected scope.
+- NEVER 不经过 `codegraph_impact` 或 `codegraph_context` 就修改符号
+- NEVER 忽略 HIGH/CRITICAL 风险警告
+- NEVER 用简单的 find-and-replace 重命名符号 — 使用 `codegraph_node` 先理解调用关系
 
-## Resources
+## 工具速查
 
-| Resource | Use for |
-|----------|---------|
-| `gitnexus://repo/{name}/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/{name}/processes` | All execution flows |
-| `gitnexus://repo/{name}/process/{name}` | Step-by-step execution trace |
+| 工具 | 用途 |
+|------|------|
+| `codegraph_files` | 获取项目文件结构树 |
+| `codegraph_search` | 按名称搜索符号 |
+| `codegraph_context` | **首选** — 任务上下文分析 |
+| `codegraph_node` | 查看符号详情 + 调用关系 |
+| `codegraph_explore` | 批量查看相关源码 |
+| `codegraph_impact` | 影响分析 |
+| `codegraph_trace` | 调用链路追踪 |
 
-## CLI
-
-| Task | Command |
-|------|---------|
-| Analyze codebase | `gitnexus analyze` |
-| View knowledge graph | `gitnexus wiki` |
-| Start MCP server | `gitnexus mcp` |
-
-<!-- GITNEXUS:END -->
+<!-- CODEGRAPH:END -->
 
 ---
 # Integration Architecture
@@ -114,12 +110,12 @@ This project is indexed by GitNexus. Use the GitNexus MCP tools to understand co
          ▼                    ▼                    ▼
 ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
 │ project-workflow│  │code-intelligence│  │ knowledge-mgmt  │
-│    (Trellis)    │  │   (GitNexus)    │  │  (skill-based)  │
+│    (Trellis)    │  │   (CodeGraph)   │  │  (skill-based)  │
 ├─────────────────┤  ├─────────────────┤  ├─────────────────┤
-│ .trellis/       │  │ gitnexus MCP    │  │ 自更新机制      │
-│ - workflow.md   │  │ - impact        │  │ - gotchas.md    │
-│ - spec/         │  │ - detect_change │  │ - task-closure  │
-│ - tasks/        │  │ - search        │  │ - update-rules  │
+│ .trellis/       │  │ CodeGraph MCP   │  │ 自更新机制      │
+│ - workflow.md   │  │ - context       │  │ - gotchas.md    │
+│ - spec/         │  │ - impact        │  │ - task-closure  │
+│ - tasks/        │  │ - trace         │  │ - update-rules  │
 ├─────────────────┤  ├─────────────────┤  ├─────────────────┤
 │ rules/          │  │ rules/          │  │ rules/          │
 │ workflows/      │  │ workflows/      │  │ workflows/      │
@@ -137,11 +133,12 @@ This project is indexed by GitNexus. Use the GitNexus MCP tools to understand co
 
 ## Core Rules (Iron Laws)
 
-### 代码修改前 (GitNexus)
+### 代码修改前 (CodeGraph)
 
-1. **MUST 运行 `gitnexus_impact`** 检查影响范围
-2. **MUST 报告 blast radius** 给用户
-3. **MUST 警告** HIGH/CRITICAL 风险
+1. **MUST 运行 `codegraph_context(task="...")`** 获取任务上下文
+2. **MUST 运行 `codegraph_impact`** 检查影响范围
+3. **MUST 报告 blast radius** 给用户
+4. **MUST 警告** HIGH/CRITICAL 风险
 
 ### 任务完成后 (skill-based)
 
@@ -157,3 +154,4 @@ This project is indexed by GitNexus. Use the GitNexus MCP tools to understand co
 ---
 
 **使用方法**: `trellis init` 后，三框架自动协同工作。
+**CodeGraph**: 无需安装，MCP 原生集成。在对话中直接使用 `codegraph_context` / `codegraph_impact` / `codegraph_trace` 等工具。
