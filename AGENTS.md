@@ -155,3 +155,25 @@ If no route matches, use the `other` route: read `skills/knowledge-mgmt/SKILL.md
 
 **使用方法**: `trellis init` 后，三框架自动协同工作。
 **CodeGraph**: 无需安装，MCP 原生集成。在对话中直接使用 `codegraph_context` / `codegraph_impact` / `codegraph_trace` 等工具。
+
+## 拉取指定分支
+
+**默认分支（main/master）**:
+```bash
+trellis init --registry gh:AIxiaoHanBao/trellis-templ
+```
+
+**指定分支（如 dev-codegraph）**:
+```bash
+# 方法一：使用 #branch 格式（需要 trellis 支持）
+trellis init --registry "gh:AIxiaoHanBao/trellis-templ#dev-codegraph"
+
+# 方法二：手动下载（兼容性最好）
+curl -L -o /tmp/templ.zip "https://github.com/AIxiaoHanBao/trellis-templ/archive/refs/heads/dev-codegraph.zip"
+unzip /tmp/templ.zip -d /tmp/templ-dev
+cp -r /tmp/templ-dev/*/skills ./
+cp -r /tmp/templ-dev/*/.claude ./
+# ... 复制其他文件
+```
+
+**注意**: `#branch` 格式需要 trellis 版本支持。如遇超时或报错，请使用方式二手动下载。

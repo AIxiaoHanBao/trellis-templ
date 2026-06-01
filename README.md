@@ -163,15 +163,20 @@ cp -r /tmp/trellis-templ/skills ./
 cp /tmp/trellis-templ/AGENTS.md ./
 ```
 
-### 方式三：命令行指定模板
+### 方式三：命令行指定模板（支持分支）
 
 ```bash
-# 直接指定模板仓库
+# 直接指定模板仓库（默认 main/master 分支）
 trellis init --registry gh:AIxiaoHanBao/trellis-templ
+
+# 指定分支（例如 dev-codegraph 分支，需要 trellis 支持 #branch 格式）
+trellis init --registry "gh:AIxiaoHanBao/trellis-templ#dev-codegraph"
 
 # 初始化 CodeGraph（在 AI 对话中使用 MCP 工具）
 # mcp_codegraph_codegraph_files
 ```
+
+**注意**: `#branch` 格式需要 trellis 版本支持。如果提示 registry 无法访问，请使用方式一或方式二手动下载。
 
 ---
 
