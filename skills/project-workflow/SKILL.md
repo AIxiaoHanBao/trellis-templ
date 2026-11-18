@@ -7,7 +7,7 @@ description: >
 
 # Project Workflow — Trellis Integration
 
-此 skill 管理 Trellis 项目工作流，与 GitNexus 和 skill-based 架构协同。
+此 skill 管理 Trellis 项目工作流，与 CodeGraph 和 skill-based 架构协同。
 
 ## Iron Laws
 
@@ -40,7 +40,7 @@ description: >
 ## Integration
 
 ```
-Trellis (项目管理) ──┬── GitNexus (代码智能)
+Trellis (项目管理) ──┬── CodeGraph (代码智能)
                     │
                     └── skill-based (知识沉淀)
 ```

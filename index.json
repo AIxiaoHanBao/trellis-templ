@@ -39,7 +39,7 @@
     "codegraph": {
       "description": "代码智能框架（MCP 原生集成）",
       "mcp_tools": ["codegraph_context", "codegraph_files", "codegraph_search", "codegraph_impact", "codegraph_trace", "codegraph_node", "codegraph_explore"],
-      "note": "无需安装，通过 MCP 协议直接使用"
+      "note": "需安装 @colbymchenry/codegraph 并运行 codegraph init -i 构建索引，通过 MCP 协议使用"
     },
     "skill-based": {
       "description": "知识管理与自更新",

@@ -7,7 +7,7 @@ description: >
 
 # Knowledge Management — Self-Evolving Skills
 
-此 skill 实现知识沉淀和自更新机制，与 Trellis 项目管理和 GitNexus 代码智能协同。
+此 skill 实现知识沉淀和自更新机制，与 Trellis 项目管理和 CodeGraph 代码智能协同。
 
 ## Core Principle
 

@@ -99,7 +99,7 @@ codegraph --version
 # 方式 A：拉取 dev-codegraph 分支（包含 CodeGraph 集成的最新版本） ⭐ 推荐
 trellis init --registry "gh:AIxiaoHanBao/trellis-templ#dev-codegraph"
 
-# 方式 B：拉取默认 master 分支
+# 方式 B：拉取默认 main 分支
 trellis init --registry "gh:AIxiaoHanBao/trellis-templ"
 ```
 
@@ -108,9 +108,14 @@ trellis init --registry "gh:AIxiaoHanBao/trellis-templ"
 > `https://github.com/AIxiaoHanBao/trellis-templ`（默认分支）
 > 或 `https://github.com/AIxiaoHanBao/trellis-templ/tree/dev-codegraph`（dev-codegraph 分支）
 
-### 步骤 3: 初始化 CodeGraph 索引
+### 步骤 3: 更新 `.gitignore` 并初始化 CodeGraph 索引
+
+> **重要**：`trellis init` 本身不会修改 `.gitignore`，直接执行会导致工作区出现大量未跟踪的模板和索引文件。请运行以下命令自动屏蔽：
 
 ```bash
+# 自动将模板目录及 .codegraph/ 添加到 .gitignore（幂等，可重复执行）
+curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/dev-codegraph/scripts/update-gitignore.sh | bash
+
 # 初始化 .codegraph/ 目录并构建知识图谱
 codegraph init -i
 
@@ -194,14 +199,11 @@ cd your-project
 # 2. 初始化 CodeGraph（如果还没做）
 codegraph init -i
 
-# 3. 下载并运行初始化脚本（自动拉取 dev-codegraph 分支）
+# 3. 下载并运行初始化脚本（自动拉取 dev-codegraph 分支并更新 .gitignore）
 curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/dev-codegraph/scripts/init-triple-framework.sh | bash
 
-# 或手动指定分支克隆：
-git clone -b dev-codegraph https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
-cp -r /tmp/trellis-templ/skills ./
-cp /tmp/trellis-templ/AGENTS.md ./
-rm -rf /tmp/trellis-templ
+# 或不依赖 git，直接通过 raw 下载安装：
+# curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/dev-codegraph/scripts/install-gitnexus-trellis.sh | bash
 ```
 
 ### 方式三：命令行直接指定分支（推荐）
@@ -210,11 +212,11 @@ rm -rf /tmp/trellis-templ
 # 直接指定模板仓库和分支（最简洁）
 trellis init --registry "gh:AIxiaoHanBao/trellis-templ#dev-codegraph"
 
-# 拉取默认 master 分支
+# 拉取默认 main 分支
 trellis init --registry "gh:AIxiaoHanBao/trellis-templ"
-```
-# 初始化 CodeGraph（在 AI 对话中使用 MCP 工具）
-# mcp_codegraph_codegraph_files
+
+# 补充更新 .gitignore 屏蔽模板与索引文件
+curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/dev-codegraph/scripts/update-gitignore.sh | bash
 ```
 
 **注意**: `#branch` 格式需要 trellis 版本支持。如果提示 registry 无法访问，请使用方式一或方式二手动下载。
