@@ -69,6 +69,7 @@ echo "📥 下载 CodeGraph + skill-based skills..."
 
 SKILL_FILES=(
     "skills/project-workflow/SKILL.md"
+    "skills/project-workflow/workflows/init-project.md"
     "skills/project-workflow/references/gotchas.md"
     "skills/code-intelligence/SKILL.md"
     "skills/code-intelligence/workflows/impact-analysis.md"
