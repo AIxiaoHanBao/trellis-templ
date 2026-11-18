@@ -83,9 +83,14 @@ trellis init
 1. 选择 **custom** 选项
 2. 输入模板仓库链接：`https://github.com/AIxiaoHanBao/trellis-templ`
 
-### 步骤 5: 生成知识图谱
+### 步骤 5: 更新 `.gitignore` 并生成知识图谱
+
+> **重要**：`trellis init` 本身不会修改 `.gitignore`，直接执行会导致工作区出现大量未跟踪的模板和索引文件。请运行以下命令自动屏蔽：
 
 ```bash
+# 自动将模板目录及索引目录添加到 .gitignore（幂等，可重复执行）
+curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/main/scripts/update-gitignore.sh | bash
+
 # 分析代码库，生成知识图谱
 gitnexus analyze
 ```
@@ -146,14 +151,11 @@ rm -rf /tmp/trellis-templ
 # 1. 在项目根目录执行
 cd your-project
 
-# 2. 下载并运行初始化脚本
+# 2. 下载并运行初始化脚本（自动复制模板并更新 .gitignore）
 curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/main/scripts/init-triple-framework.sh | bash
 
-# 或手动复制
-git clone https://github.com/AIxiaoHanBao/trellis-templ.git /tmp/trellis-templ
-cp -r /tmp/trellis-templ/skills ./
-cp /tmp/trellis-templ/AGENTS.md ./
-gitnexus analyze
+# 或不依赖 git，直接通过 raw 下载安装：
+# curl -fsSL https://raw.githubusercontent.com/AIxiaoHanBao/trellis-templ/main/scripts/install-gitnexus-trellis.sh | bash
 ```
 
 ### 方式三：命令行指定模板
