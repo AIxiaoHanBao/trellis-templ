@@ -153,6 +153,7 @@ This project is indexed by GitNexus. Use the GitNexus MCP tools to understand co
 
 1. **MUST 遵循 `.trellis/workflow.md`**
 2. **MUST 在 `.trellis/tasks/` 记录任务**
+3. **MUST 在初始化/首次提交前检查根目录 `.gitignore`** 是否已屏蔽模板与索引文件（见 `skills/project-workflow/workflows/init-project.md`）
 
 ---
 

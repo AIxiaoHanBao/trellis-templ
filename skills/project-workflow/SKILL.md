@@ -14,6 +14,7 @@ description: >
 1. **MUST 遵循 Trellis 工作流** - 查看 `.trellis/workflow.md`
 2. **MUST 使用 Trellis 命令** - `/trellis:start`, `/trellis:continue`, `/trellis:finish-work`
 3. **MUST 在 `.trellis/tasks/` 记录任务** - PRD、研究、jsonl 上下文
+4. **MUST 在初始化/首次提交前检查根目录 `.gitignore`** - 确保模板与索引文件已屏蔽，详见 `workflows/init-project.md`
 
 ## When to Use
 
